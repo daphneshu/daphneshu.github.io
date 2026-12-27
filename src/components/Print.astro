@@ -1,0 +1,37 @@
+---
+// A photo or clip printed in black dots. Pressing it reprints it in colour (clips play).
+import sizes from "../data/receipt-prints.json";
+import { printPath, stillPath } from "../data/receipt";
+
+interface Props { src: string; video?: string; alt: string }
+const { src, video = src.endsWith(".mp4") ? src : undefined, alt } = Astro.props;
+const still = stillPath(src);
+const [w, h] = (sizes as Record<string, number[]>)[still];
+---
+
+<button class="print" type="button" data-print data-still={still} data-video={video} aria-pressed="false"
+  aria-label={`${alt}. ${video ? "Play the clip" : "Show in colour"}`} style={`--r: ${w / h}`}>
+  <img src={printPath(src)} alt="" width={w} height={h} loading="lazy" />
+  {video && <span class="print-tag" aria-hidden="true">Play</span>}
+</button>
+
+<style>
+  .print {
+    all: unset; box-sizing: border-box; position: relative; display: block; cursor: pointer;
+    flex: var(--r) 1 calc(var(--r) * 210px); max-width: min(100%, calc(var(--r) * 480px)); aspect-ratio: var(--r);
+  }
+  .print:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  .print img { display: block; width: 100%; height: 100%; }
+  .print-tag {
+    position: absolute; left: 0; bottom: 0; padding: 3px 8px 4px; background: var(--ink); color: var(--paper);
+    font-size: 14px; line-height: 1.3; font-weight: 600;
+  }
+  .print:hover .print-tag { background: var(--red); }
+  .print[aria-pressed="true"] .print-tag { display: none; }
+  .print :global(.print-colour) {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--paper);
+    animation: reprint .7s steps(14) both;
+  }
+  @keyframes reprint { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @media (prefers-reduced-motion: reduce) { .print :global(.print-colour) { animation: none; } }
+</style>

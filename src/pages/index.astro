@@ -1,0 +1,219 @@
+---
+// The home page: one long receipt that feeds up out of a printer as you scroll.
+// Words come from src/data/site.ts; the price column and photo picks from src/data/receipt.ts.
+import Receipt from "../layouts/Receipt.astro";
+import Barcode from "../components/Barcode.astro";
+import Print from "../components/Print.astro";
+import { site, about, projects, experience, leadership, education, writing, gallery } from "../data/site";
+import { photoBooth, prices, receiptPhotos, thumbPath } from "../data/receipt";
+
+const title = `${site.name} · Engineering portfolio`;
+const description = `${site.name}: ${site.tagline}. Projects, experience and contact details.`;
+const num = (i: number) => String(i + 1).padStart(2, "0");
+const roles = [
+  { label: "Work", items: experience },
+  { label: "Education", items: education },
+  { label: "Leadership", items: leadership },
+];
+const photos = receiptPhotos.map((src) => gallery.find((g) => g.src === src)!);
+const keys = [
+  { label: "Projects", href: "#projects" },
+  { label: "Work", href: "#experience" },
+  { label: "Writing", href: "#writing" },
+  { label: "Photos", href: "#photos" },
+  { label: "Contact", href: "#contact" },
+];
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+---
+
+<Receipt title={title} description={description} keys={keys}>
+  <header class="head">
+    <p class="stamp"><span data-date></span><span data-time></span></p>
+    <div class="who">
+      <img class="portrait" src="/profile.jpg" alt={`Portrait of ${site.name}`} width="608" height="608" />
+      <div>
+        <h1 class="name">{site.name}</h1>
+        <p class="tagline">{site.tagline}</p>
+        <p class="sub">{site.location}</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="sec" id="about" aria-labelledby="h-about">
+    <h2 class="title" id="h-about">About</h2>
+    <div class="about">{about.map((p) => <p>{p}</p>)}</div>
+  </section>
+
+  <section class="sec has-slips" id="projects" aria-labelledby="h-projects">
+    <div class="title">
+      <h2 id="h-projects">Projects</h2>
+      <p class="hint">Tap a line to print the details, then a picture for colour.</p>
+    </div>
+    <ol class="items" data-items>
+      {projects.map((p, i) => (
+        <li>
+          <details>
+            <summary>
+              <span class="qty">{num(i)}</span>
+              {p.image ? <img class="thumb" src={thumbPath(p.image)} alt="" width="64" height="64" />
+                : <span class="thumb none" aria-hidden="true">Photo<br />out of<br />stock</span>}
+              <span class="what">
+                <span class="item">{p.title}</span>
+                <span class="sub">{p.context}</span>
+              </span>
+              <span class="price">{prices[p.title] ?? p.year}</span>
+            </summary>
+            <div class="slip">
+              {p.image && <div class="prints"><Print src={p.image} video={p.video} alt={p.title} /></div>}
+              {p.summary.split("\n\n").map((para, k) => (
+                <>
+                  {para.startsWith("## ") ? <h3>{para.slice(3)}</h3>
+                    : para.startsWith("- ") ? <ul>{para.split("\n").map((li) => <li>{li.slice(2)}</li>)}</ul>
+                    : <p>{para}</p>}
+                  {k === 0 && p.points && <ul>{p.points.map((pt) => <li>{pt}</li>)}</ul>}
+                </>
+              ))}
+              {p.more && (
+                <div class="prints">
+                  {p.more.map((src, k) => <Print src={src} alt={`${p.title}, picture ${k + 2}`} />)}
+                </div>
+              )}
+              <p class="meta">{p.year}<br />{p.tags.join(" / ")}</p>
+              {p.link && <p><a href={p.link} target="_blank" rel="noopener">Open project ↗</a></p>}
+            </div>
+          </details>
+        </li>
+      ))}
+    </ol>
+    <!-- The slip beside the list shows the project being hovered or read -->
+    <div class="slips" aria-hidden="true">
+      {projects.map((p) => {
+        const booth = photoBooth[p.title];
+        return (
+          <figure class:list={["side", { booth, empty: !p.image }]} data-side>
+            {booth ? booth.map((src) => <img src={src} alt="" loading="lazy" />)
+              : p.video ? <video src={p.video} poster={p.image} muted loop playsinline preload="none"></video>
+              : p.image ? <img src={p.image} alt="" loading="lazy" />
+              : <p><span>Photo<br />out of<br />stock</span></p>}
+          </figure>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="sec" id="experience" aria-labelledby="h-experience">
+    <h2 class="title" id="h-experience">Experience</h2>
+    <div>
+    {roles.map((g) => (
+      <>
+        <h3 class="group">{g.label}</h3>
+        <ul class="roles">
+          {g.items.map((e) => (
+            <li>
+              <div><p class="item">{e.role}</p><p class="sub">{e.org}</p></div>
+              <div class="note">
+                {e.detail && <p>{e.detail}</p>}
+                {e.bullets && <ul class="note">{e.bullets.map((b) => <li>{b}</li>)}</ul>}
+                {e.link && <p class="links"><a href={e.link.url} target="_blank" rel="noopener">{e.link.label} ↗</a></p>}
+              </div>
+              <p class="when">{e.dates}</p>
+            </li>
+          ))}
+        </ul>
+      </>
+    ))}
+    </div>
+  </section>
+
+  <section class="sec" id="writing" aria-labelledby="h-writing">
+    <h2 class="title" id="h-writing">Writing</h2>
+    <div>
+    {writing.map((w) => (
+      <article class="essay">
+        <p class="sub">{w.kind}, {w.year}</p>
+        <h3><a href={w.href}>{w.title}</a></h3>
+        <p class="note">{w.summary}</p>
+        <p class="links"><a href={w.href}>Read the essay →</a><a href={w.pdf} target="_blank" rel="noopener">PDF ↗</a></p>
+      </article>
+    ))}
+    </div>
+  </section>
+
+  <section class="sec" id="photos" aria-labelledby="h-photos">
+    <div class="title">
+      <h2 id="h-photos">Photos</h2>
+      <p class="hint">Tap a print to see it in colour.</p>
+    </div>
+    <div>
+    <div class="prints">
+      {photos.map((p) => <Print src={p.src!} video={p.video} alt={p.alt} />)}
+    </div>
+    <p class="links more"><a href="/gallery">See all {gallery.length} in the gallery →</a></p>
+    </div>
+  </section>
+
+  <section id="contact" class="total" aria-labelledby="h-contact">
+    <h2 class="sr-only" id="h-contact">Contact</h2>
+    <dl>
+      <div><dt>Projects</dt><dd>{projects.length}</dd></div>
+      <div><dt>Roles</dt><dd>{experience.length + leadership.length}</dd></div>
+      <div><dt>{writing.length === 1 ? "Essay" : "Essays"}</dt><dd>{writing.length}</dd></div>
+      <div class="due"><dt>Total due</dt><dd>1 email</dd></div>
+    </dl>
+    <div>
+    <a class="pay" href={`mailto:${site.email}`}>{site.email}</a>
+    <p class="links">{site.links.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}</p>
+    <div class="code">
+      <Barcode value={site.name.replace(" ", "-")} />
+      <p>Thank you for reading</p>
+    </div>
+    </div>
+  </section>
+</Receipt>
+
+<script>
+  // The slip beside the list follows the line being hovered or tabbed to, then settles on the open project
+  const rows = [...document.querySelectorAll<HTMLDetailsElement>("[data-items] details")];
+  const sides = [...document.querySelectorAll<HTMLElement>("[data-side]")];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const roomy = matchMedia("(min-width: 1080px)");
+  const showSide = (row: HTMLElement) => {
+    const at = rows.indexOf(row as HTMLDetailsElement);
+    sides.forEach((s, i) => {
+      s.classList.toggle("is-out", i === at);
+      const clip = s.querySelector("video");
+      if (i === at && roomy.matches && !still) clip?.play().catch(() => {});
+      else clip?.pause();
+    });
+  };
+  rows.forEach((row) => {
+    const line = row.querySelector("summary")!;
+    line.addEventListener("pointerenter", () => showSide(row));
+    line.addEventListener("focus", () => showSide(row));
+    row.addEventListener("toggle", () => { if (row.open) showSide(row); });
+    row.querySelector(".slip")!.addEventListener("pointerenter", () => showSide(row));
+  });
+  showSide(rows[0]);
+
+  // Prints: press for colour, press again for the black dots
+  document.querySelectorAll<HTMLButtonElement>("[data-print]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const shown = b.querySelector(".print-colour");
+      b.setAttribute("aria-pressed", String(!shown));
+      if (shown) return shown.remove();
+      const { video, still: photo } = b.dataset;
+      let el: HTMLImageElement | HTMLVideoElement;
+      if (video) {
+        el = document.createElement("video");
+        Object.assign(el, { src: video, poster: photo, muted: true, loop: true, playsInline: true, controls: still });
+        if (!still) (el as HTMLVideoElement).play().catch(() => {});
+      } else {
+        el = document.createElement("img");
+        el.alt = "";
+        el.src = photo!;
+      }
+      el.className = "print-colour";
+      b.append(el);
+    });
+  });
+</script>

@@ -1,0 +1,28 @@
+---
+// A real Code 39 barcode (A-Z, 0-9, space and hyphen).
+interface Props { value: string }
+const { value } = Astro.props;
+const codes: Record<string, string> = {
+  "0": "nnnwwnwnn", "1": "wnnwnnnnw", "2": "nnwwnnnnw", "3": "wnwwnnnnn", "4": "nnnwwnnnw",
+  "5": "wnnwwnnnn", "6": "nnwwwnnnn", "7": "nnnwnnwnw", "8": "wnnwnnwnn", "9": "nnwwnnwnn",
+  A: "wnnnnwnnw", B: "nnwnnwnnw", C: "wnwnnwnnn", D: "nnnnwwnnw", E: "wnnnwwnnn", F: "nnwnwwnnn",
+  G: "nnnnnwwnw", H: "wnnnnwwnn", I: "nnwnnwwnn", J: "nnnnwwwnn", K: "wnnnnnnww", L: "nnwnnnnww",
+  M: "wnwnnnnwn", N: "nnnnwnnww", O: "wnnnwnnwn", P: "nnwnwnnwn", Q: "nnnnnnwww", R: "wnnnnnwwn",
+  S: "nnwnnnwwn", T: "nnnnwnwwn", U: "wwnnnnnnw", V: "nwwnnnnnw", W: "wwwnnnnnn", X: "nwnnwnnnw",
+  Y: "wwnnwnnnn", Z: "nwwnwnnnn", "-": "nwnnnnwnw", " ": "nwwnnnwnn", "*": "nwnnwnwnn",
+};
+let x = 0;
+const bars: { x: number; w: number }[] = [];
+for (const ch of `*${value.toUpperCase()}*`) {
+  [...codes[ch]].forEach((c, i) => {
+    const w = c === "w" ? 3 : 1;
+    if (i % 2 === 0) bars.push({ x, w });
+    x += w;
+  });
+  x += 1;
+}
+---
+
+<svg viewBox={`0 0 ${x - 1} 40`} preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label={`Barcode reading ${value}`}>
+  {bars.map((b) => <rect x={b.x} y="0" width={b.w} height="40" fill="currentColor" />)}
+</svg>

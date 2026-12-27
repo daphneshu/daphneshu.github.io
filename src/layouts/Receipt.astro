@@ -1,0 +1,74 @@
+---
+// Page shell for the receipt design: full-width paper and the printer it feeds out of.
+import "@fontsource-variable/inter/index.css";
+import "../styles/receipt.css";
+import { site } from "../data/site";
+
+interface Props {
+  title: string;
+  description: string;
+  /** The printer's buttons. "#section" links light up as you scroll. */
+  keys: { label: string; href: string; /** Longer name for the display */ name?: string }[];
+  /** What the printer's display says at the top of the page. */
+  display?: string;
+}
+const { title, description, keys, display = site.name } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href={keys[0].href}>Skip to {keys[0].label.toLowerCase()}</a>
+    <div class="lip" aria-hidden="true"></div>
+
+    <main class="paper" id="top">
+      <slot />
+    </main>
+
+    <nav class="printer" aria-label="Sections">
+      <div class="lcd" aria-hidden="true"><span data-lcd>{display}</span><span data-feed></span></div>
+      <ul>
+        {keys.map((k) => <li><a href={k.href} data-key data-name={k.name} aria-label={k.name}>{k.label}</a></li>)}
+      </ul>
+    </nav>
+    <slot name="after" />
+
+    <script>
+      // Printed at: the moment you opened the page
+      const now = new Date();
+      document.querySelector("[data-date]")!.textContent = now.toLocaleDateString("en-GB");
+      document.querySelector("[data-time]")!.textContent = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+      // The printer's display and keys follow the section being read
+      const lcd = document.querySelector<HTMLElement>("[data-lcd]")!;
+      const feed = document.querySelector<HTMLElement>("[data-feed]")!;
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-key][href^="#"]')];
+      const name = lcd.textContent!;
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const done = max > 0 ? Math.min(1, scrollY / max) : 1;
+        let on = links.filter((a) => document.querySelector(a.hash)!.getBoundingClientRect().top < innerHeight * 0.4).at(-1);
+        if (done > 0.995) on = links.at(-1);
+        links.forEach((a) => (a === on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+        lcd.textContent = done > 0.995 ? "Please tear here" : on ? on.dataset.name ?? on.textContent : name;
+        feed.textContent = `${Math.round(done * 100)}%`;
+      };
+      const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+      addEventListener("scroll", queue, { passive: true });
+      addEventListener("resize", queue);
+      document.querySelectorAll("details").forEach((d) => d.addEventListener("toggle", queue));
+      update();
+    </script>
+  </body>
+</html>

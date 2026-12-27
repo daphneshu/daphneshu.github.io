@@ -1,0 +1,48 @@
+---
+// The HPQ essay as a web page.
+// The text lives in src/data/hpq-essay.html (converted from the original Word file); the PDF is in public/writing/.
+import Receipt from "../../layouts/Receipt.astro";
+import { site, writing } from "../../data/site";
+import essay from "../../data/hpq-essay.html?raw";
+
+const w = writing.find((x) => x.href === "/writing/ai-wet-amd-diagnosis")!;
+
+// Each source also appears in the margin beside the line that cites it (on wide screens)
+const sources = Object.fromEntries(
+  [...essay.matchAll(/<li id="fn(\d+)"><p>([\s\S]*?)<a\s[^>]*class="footnote-back"/g)].map((m) => [m[1], m[2].trim()]),
+);
+const withSources = essay.replace(
+  /<a\s+href="#fn(\d+)"\s+class="footnote-ref"[\s\S]*?<\/a>/g,
+  (ref, n) => (sources[n] ? `${ref}<span class="margin-note" aria-hidden="true"><span><b>${n}</b> ${sources[n]}</span></span>` : ref),
+);
+
+// One block per heading, so its title can sit beside its text
+const chapters = withSources.split(/(?=<h2 )/).filter((c) => c.trim()).map((c) => {
+  const [, id, title, body] = c.match(/^<h2 id="([^"]+)">([\s\S]*?)<\/h2>([\s\S]*)$/)!;
+  return { id, title, body };
+});
+const keys = [
+  ...chapters.filter((c) => c.id.startsWith("chapter-")).map((c, i) => ({ label: `Ch ${i + 1}`, name: `Chapter ${i + 1}`, href: `#${c.id}` })),
+  { label: "Home", href: "/" },
+];
+---
+
+<Receipt title={`${w.kind} · ${site.name}`} description={w.summary} keys={keys} display={w.kind}>
+  <p class="back"><a href="/#writing">← {site.name}</a></p>
+  <article>
+    <header class="essay-head">
+      <p class="stamp"><span data-date></span><span data-time></span></p>
+      <p class="essay-meta">{w.kind}, {w.year}</p>
+      <h1>{w.title}</h1>
+      <p class="lede">{w.summary}</p>
+      <a class="pdf" href={w.pdf} target="_blank" rel="noopener">View as PDF ↗</a>
+    </header>
+    {chapters.map((c) => (
+      <section class="sec" id={c.id} aria-labelledby={`h-${c.id}`}>
+        <h2 class="title" id={`h-${c.id}`} set:html={c.title} />
+        <div class="prose" set:html={c.body} />
+      </section>
+    ))}
+  </article>
+  <div class="sec-end"><a class="pay" href="/">Back to the main receipt</a></div>
+</Receipt>
