@@ -88,6 +88,36 @@ export const projects: Project[] = [
     more: ["/awards/edux-demo.jpg", "/awards/edux-trophy.jpg", "/awards/edux-team.jpg"],
   },
   {
+    title: "glzer: simulating how ceramic glazes melt",
+    context: "Personal project · Fluid simulation",
+    summary:
+      "A physics-based predictor of where a glaze will run, thin and pool on a pot, from its recipe, firing schedule and the pot's shape.",
+    points: [
+      "Melt: a Vogel–Fulcher–Tammann viscosity model, fitted to 112,283 lab measurements from SciGlass and gpvisc. On publications held out of the fit, the median error for glaze-like melts is a factor of 1.4.",
+      "Flow: I used thin-film lubrication equations on a curved surface, solved by finite volumes with adaptive, semi-implicit time steps.",
+      "Checks: tested against published analytical results for levelling, Rayleigh–Taylor dripping and flow down a vertical wall.",
+    ],
+    tags: ["Fluid dynamics", "Numerical methods", "TypeScript", "Python"],
+    year: "2026",
+    image: "/projects/glzer.jpg",
+    more: ["/projects/glzer-paint.jpg"],
+  },
+  {
+    title: "Body Notebook",
+    context: "Personal project · GCSE biology website",
+    summary:
+      "An interactive GCSE biology notebook with a hand-drawn look. It's the tool I wish I'd had, built around the way I study.",
+    points: [
+      "Content: 36 topics and 91 animated diagrams, with notes, quizzes and more.",
+      "Exams: covers 10 GCSE and IGCSE specifications, and you can choose which content to show.",
+    ],
+    tags: ["Education", "Interaction design", "Animation", "TypeScript"],
+    year: "2026",
+    link: "https://body-notebook-tau.vercel.app",
+    image: "/projects/body-notebook.jpg",
+    more: ["/projects/body-notebook-heart.jpg"],
+  },
+  {
     title: "Forms: a CT scan for pottery, using just a camera",
     context: "Personal project · Web app",
     summary:
@@ -99,29 +129,6 @@ export const projects: Project[] = [
       "TypeScript, Vite, three.js, and image processing written from scratch, all running in the browser.\n\n" +
       "Next stop: the pottery wheel.",
     tags: ["Computer vision", "3D reconstruction", "TypeScript", "three.js"],
-    year: "2026",
-  },
-  {
-    title: "Receipted",
-    context: "Personal project · Instant camera that prints on receipt paper",
-    summary:
-      "Receipts are the most disposable thing we print: proof that something happened, usually thrown away within the hour. Receipted uses the same paper for things worth remembering. Press the shutter and a photo comes out as a strip of black dots, somewhere between a Polaroid and a till receipt.\n\n" +
-      "The limits are part of the design: no colour, no grey and no retouching. Thermal paper fades, so each print is a little temporary. A digital copy is saved to a memory card, but the print is the point.\n\n" +
-      "## How it works\n\n" +
-      "Receipted is designed to work without a phone, app or computer. A small OLED screen acts as the viewfinder. When the shutter is pressed, a microcontroller captures the frame and dithers it to pure black and white. It then drives the thermal printhead and paper motor directly, line by line, instead of relying on an off-the-shelf printer module.\n\n" +
-      "## Software\n\n" +
-      "- C++ / Arduino framework on ESP32\n" +
-      "- On-device greyscale conversion, scaling and 1-bit dithering\n" +
-      "- Custom printhead and stepper motor control\n" +
-      "- Adafruit SH110X and GFX libraries for the viewfinder\n\n" +
-      "## Hardware\n\n" +
-      "- ESP32-WROVER with OV2640 camera\n" +
-      "- Fujitsu FTP-628MCL101 thermal printer mechanism\n" +
-      "- TMC2209 stepper motor driver\n" +
-      "- 1.3\" SH1106 OLED display\n" +
-      "- TCRT5000 infrared paper sensor\n" +
-      "- MicroSD storage",
-    tags: ["ESP32", "C++", "Image processing", "Electronics"],
     year: "2026",
   },
   {
