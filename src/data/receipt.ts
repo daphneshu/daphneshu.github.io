@@ -4,7 +4,7 @@
 /** The figure in the price column, by project title. A project that isn't listed shows its year. */
 export const prices: Record<string, string> = {
   "Tactile ORCA hand": "17 joints",
-  "Language-driven manipulation on a low-cost robot arm": "5+1 DoF",
+  "Jenga-stacking robot arm, guided by a webcam": "3 layers",
   "ECHO": "1st place",
   "glzer: simulating how ceramic glazes melt": "112k points",
   "Body Notebook": "36 topics",

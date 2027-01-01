@@ -19,6 +19,18 @@
     960,
     424
   ],
+  "/projects/so101-jenga.jpg": [
+    480,
+    360
+  ],
+  "/projects/so101-tower.jpg": [
+    480,
+    360
+  ],
+  "/projects/offshore-rig.jpg": [
+    480,
+    270
+  ],
   "/projects/echo.jpg": [
     480,
     267
@@ -43,18 +55,6 @@
     480,
     458
   ],
-  "/projects/body-notebook.jpg": [
-    960,
-    667
-  ],
-  "/projects/body-notebook-heart.jpg": [
-    960,
-    667
-  ],
-  "/projects/offshore-rig.jpg": [
-    480,
-    270
-  ],
   "/awards/structural-load-test.jpg": [
     480,
     270
@@ -74,6 +74,14 @@
   "/projects/cat-cycle-4.jpg": [
     480,
     340
+  ],
+  "/projects/body-notebook.jpg": [
+    960,
+    667
+  ],
+  "/projects/body-notebook-heart.jpg": [
+    960,
+    667
   ],
   "/projects/harmonograph.jpg": [
     480,

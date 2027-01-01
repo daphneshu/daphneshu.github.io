@@ -51,6 +51,29 @@ a:hover { color: var(--red); }
 .name { font-weight: 800; font-size: clamp(38px, 8vw, 150px); line-height: .95; letter-spacing: -.05em; margin: 0 0 .2em -.04em; }
 .head { padding-bottom: 40px; }
 .head .tagline { font-size: 1.2em; font-weight: 600; line-height: 1.4; }
+.seeking { margin-top: .5em; font-weight: 600; color: var(--red); }
+.head .links { margin-top: .9em; align-items: center; }
+.head .cv { padding: .45em .9em; background: var(--ink); color: var(--paper); text-decoration: none; }
+.head .cv:hover { background: var(--red); }
+/* the intro video sits beside the name, or under it where there's less room */
+.filmed { flex-wrap: wrap; }
+.filmed > div:not(.intro) { flex: 1; }
+.intro { flex: none; position: relative; width: min(100%, 640px); aspect-ratio: 16 / 9; background: var(--ink); }
+.intro video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.intro button {
+  all: unset; box-sizing: border-box; position: absolute; inset: 0; display: flex; align-items: flex-end; cursor: pointer;
+}
+.intro button span { background: var(--red); color: #fff; font-weight: 650; line-height: 1.3; padding: .6em .9em; }
+.intro button:hover span { background: var(--ink); }
+.intro button[hidden] { display: none; }
+.intro button:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+@media (min-width: 1080px) {
+  .filmed { flex-wrap: nowrap; gap: clamp(16px, 2.2vw, 48px); }
+  .filmed .portrait { width: 13vw; }
+  .filmed .name { font-size: 6vw; }
+  .filmed .tagline { font-size: 1.1em; text-wrap: balance; }
+  .filmed .intro { width: 32vw; }
+}
 .about { display: grid; gap: 1em; }
 .about p:first-child { font-size: 1.45em; line-height: 1.4; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
 .about p { max-width: 46em; }
@@ -132,16 +155,19 @@ summary:hover .item, summary:hover .price, details[open] > summary .item, detail
 }
 
 /* ---------- Experience and writing ---------- */
+.roles > li, .proofs > li { padding: 14px 0; border-top: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent); display: grid; gap: 4px var(--gap); }
+.proofs > li:first-child { border-top: 0; padding-top: 0; }
+.proofs .links { margin-top: 2px; gap: 2px 20px; font-size: max(15px, .86em); }
+.figure { font-size: 1.22em; line-height: 1.3; font-weight: 650; letter-spacing: -.015em; white-space: nowrap; }
 .group { font-size: 1em; color: var(--red); margin: 44px 0 6px; }
 .group:first-child { margin-top: 4px; }
-.roles > li { padding: 14px 0; border-top: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent); display: grid; gap: 4px var(--gap); }
 .when { font-variant-numeric: tabular-nums; }
 .note { max-width: 46em; }
 .essay h3 { font-size: 1.55em; margin: 4px 0 14px; text-wrap: balance; max-width: 26em; }
 .links { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 12px; font-weight: 600; }
 @media (min-width: 900px) {
-  .roles > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 8.5em; }
-  .roles .when { text-align: right; }
+  .roles > li, .proofs > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 8.5em; }
+  .roles .when, .figure { text-align: right; }
 }
 
 /* ---------- Total ---------- */
@@ -242,6 +268,9 @@ summary:hover .item, summary:hover .price, details[open] > summary .item, detail
   .head { padding-bottom: 28px; }
   .who { align-items: flex-start; margin-top: 20px; }
   .head .tagline { font-size: 1em; }
+  .proofs > li { grid-template-columns: minmax(0, 1fr) auto; }
+  .proofs .figure { grid-area: 1 / 2; font-size: 1.1em; }
+  .proofs .note { grid-column: 1 / -1; }
   .printer { flex-direction: column; align-items: stretch; justify-content: center; gap: 9px; padding: 0 12px; }
   .lcd { flex: none; padding: 4px 10px; font-size: 13px; }
   .printer ul { flex: none; max-width: none; gap: 5px; }

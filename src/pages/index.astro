@@ -4,7 +4,7 @@
 import Receipt from "../layouts/Receipt.astro";
 import Barcode from "../components/Barcode.astro";
 import Print from "../components/Print.astro";
-import { site, about, projects, experience, leadership, education, writing, gallery } from "../data/site";
+import { site, intro, about, highlights, projects, experience, leadership, education, writing, gallery } from "../data/site";
 import { photoBooth, prices, receiptPhotos, thumbPath } from "../data/receipt";
 
 const title = `${site.name} · Engineering portfolio`;
@@ -23,21 +23,64 @@ const keys = [
   { label: "Photos", href: "#photos" },
   { label: "Contact", href: "#contact" },
 ];
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+/** Where a project's line sits on the page, so skill highlights can link to it. */
+const slug = (t: string) => "project-" + t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
+/** A project's title without the explanation after it. */
+const short = (t: string) => t.split(/[:,]/)[0];
+const proofs = highlights.map((h) => ({
+  ...h,
+  links: h.projects.map((t) => {
+    if (!projects.some((p) => p.title === t)) throw new Error(`Skill highlight "${h.skill}" points to a missing project: ${t}`);
+    return { label: short(t), href: `#${slug(t)}` };
+  }),
+}));
 ---
 
 <Receipt title={title} description={description} keys={keys}>
   <header class="head">
     <p class="stamp"><span data-date></span><span data-time></span></p>
-    <div class="who">
+    <div class:list={["who", { filmed: intro }]}>
       <img class="portrait" src="/profile.jpg" alt={`Portrait of ${site.name}`} width="608" height="608" />
       <div>
         <h1 class="name">{site.name}</h1>
         <p class="tagline">{site.tagline}</p>
         <p class="sub">{site.location}</p>
+        <p class="seeking">{site.lookingFor}</p>
+        <p class="links">
+          <a class="cv" href={site.cv} download>Download CV</a>
+          <a href={`mailto:${site.email}`}>Email me</a>
+          {site.links.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}
+        </p>
       </div>
+      {intro && (
+        <div class="intro" data-intro>
+          <video src={intro.video} poster={intro.poster} controls playsinline preload="none" aria-label={`Intro video: ${site.name}`}>
+            <track kind="captions" src={intro.captions} srclang="en" label="English" default />
+          </video>
+          <button type="button" hidden><span>▶ Meet me in {intro.length}</span></button>
+        </div>
+      )}
     </div>
   </header>
+
+  <section class="sec" id="skills" aria-labelledby="h-skills">
+    <h2 class="title" id="h-skills">Skill highlights</h2>
+    <ul class="proofs">
+      {proofs.map((h) => (
+        <li>
+          <div><p class="item">{h.skill}</p><p class="sub">{h.tools}</p></div>
+          <div class="note">
+            <p>{h.proof}</p>
+            <p class="links">
+              {h.links.map((l) => <a href={l.href} data-open>{l.label}</a>)}
+              {!h.links.length && <a href="#leadership">Leadership roles</a>}
+            </p>
+          </div>
+          <p class="figure">{h.figure}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
 
   <section class="sec" id="about" aria-labelledby="h-about">
     <h2 class="title" id="h-about">About</h2>
@@ -51,7 +94,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
     </div>
     <ol class="items" data-items>
       {projects.map((p, i) => (
-        <li>
+        <li id={slug(p.title)}>
           <details>
             <summary>
               <span class="qty">{num(i)}</span>
@@ -106,7 +149,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
     <div>
     {roles.map((g) => (
       <>
-        <h3 class="group">{g.label}</h3>
+        <h3 class="group" id={g.label.toLowerCase()}>{g.label}</h3>
         <ul class="roles">
           {g.items.map((e) => (
             <li>
@@ -162,7 +205,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
     </dl>
     <div>
     <a class="pay" href={`mailto:${site.email}`}>{site.email}</a>
-    <p class="links">{site.links.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}</p>
+    <p class="links"><a href={site.cv} download>Download CV</a>{site.links.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}</p>
     <div class="code">
       <Barcode value={site.name.replace(" ", "-")} />
       <p>Thank you for reading</p>
@@ -172,6 +215,22 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 </Receipt>
 
 <script>
+  // Intro video: one clear button to start it, then the normal controls
+  const film = document.querySelector<HTMLElement>("[data-intro]");
+  if (film) {
+    const clip = film.querySelector("video")!;
+    const start = film.querySelector("button")!;
+    start.hidden = false;
+    clip.controls = false;
+    start.addEventListener("click", () => { clip.play(); clip.focus(); });
+    clip.addEventListener("play", () => { start.hidden = true; clip.controls = true; }, { once: true });
+  }
+
+  // A skill highlight opens the project it points to
+  document.querySelectorAll<HTMLAnchorElement>("[data-open]").forEach((a) => {
+    a.addEventListener("click", () => { document.querySelector(a.hash)!.querySelector("details")!.open = true; });
+  });
+
   // The slip beside the list follows the line being hovered or tabbed to, then settles on the open project
   const rows = [...document.querySelectorAll<HTMLDetailsElement>("[data-items] details")];
   const sides = [...document.querySelectorAll<HTMLElement>("[data-side]")];

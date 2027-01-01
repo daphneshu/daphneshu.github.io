@@ -4,15 +4,70 @@
 export const site = {
   name: "Daphne Shu",
   tagline: "Engineering Undergraduate at the University of Cambridge",
-  location: "Cambridge, UK",
+  location: "MEng, graduating 2029 · Cambridge, UK",
+  lookingFor: "Open to engineering internships for summer 2027",
   email: "ys732@cam.ac.uk",
+  cv: "/cv/Daphne-Shu-CV.pdf", // the website copy: no phone number
   links: [
     { label: "LinkedIn", url: "https://www.linkedin.com/in/daphne-yiwen-shu-aa613a247" },
     { label: "GitHub", url: "https://github.com/yds732" },
   ],
 };
 
-// The description at the top of the home page, one paragraph per line.
+// Intro video, shown beside the portrait. Nothing shows until this is filled in.
+// Put three files in public/intro/: a landscape (16:9) MP4, a still from it, and captions (.vtt).
+// export const intro: Intro | undefined = { video: "/intro/intro.mp4", poster: "/intro/intro.jpg", captions: "/intro/intro.vtt", length: "0:45" };
+export type Intro = { video: string; poster: string; captions: string; length: string };
+export const intro: Intro | undefined = undefined;
+
+// Skill highlights, straight under the header. `projects` are titles from the list below.
+export type Highlight = { skill: string; tools: string; proof: string; figure: string; projects: string[] };
+export const highlights: Highlight[] = [
+  {
+    skill: "Robotics & control",
+    tools: "Isaac Sim, MuJoCo, reinforcement learning, inverse kinematics",
+    proof: "In a team of five, tested reinforcement-learning control for inspection robots: 93% success in simulation, against 37% for Gemini.",
+    figure: "93%",
+    projects: ["Offshore rig inspection", "Tactile ORCA hand"],
+  },
+  {
+    skill: "Computer vision",
+    tools: "Python, camera calibration, 3D pose fitting",
+    proof: "Used a single webcam to guide a real robot arm as it stacked a Jenga tower.",
+    figure: "1 webcam",
+    projects: ["Jenga-stacking robot arm, guided by a webcam"],
+  },
+  {
+    skill: "Mechanical design",
+    tools: "Fusion 360, SOLIDWORKS, Onshape, 3D printing",
+    proof: "Designed and built a prize-winning metal truss in a pair. It held more than double its 1\u00a0kN target.",
+    figure: "2.11 kN",
+    projects: ["Structural design coursework", "The Cat Cycle"],
+  },
+  {
+    skill: "Simulation & modelling",
+    tools: "ANSYS, MATLAB, Python, fluid dynamics",
+    proof: "Designed noise-reducing resonators in ANSYS as an intern, and fitted a glaze-melting model to 112,283 lab measurements.",
+    figure: "112k points",
+    projects: ["Helmholtz resonators for noise control", "glzer: simulating how ceramic glazes melt"],
+  },
+  {
+    skill: "Electronics & prototyping",
+    tools: "Raspberry Pi, Arduino, sensors, laser cutting",
+    proof: "Built a Raspberry Pi system that checks a plant's soil every 15 minutes and waters it when it's dry.",
+    figure: "A*",
+    projects: ["Houseplant self-irrigation system"],
+  },
+  {
+    skill: "Leading & communicating",
+    tools: "Team lead, technical director, marketing head",
+    proof: "Led a society rebrand that tripled its followers, and ran the technical side of three main shows at the ADC Theatre.",
+    figure: "3×",
+    projects: [],
+  },
+];
+
+// The description on the home page, one paragraph per line.
 export const about = [
   "I learn best by building things.",
   "My projects range from a robot hand and a VR experience to a pottery scanner and a machine that draws with pendulums. I like work that mixes hardware, software and design.",
@@ -56,21 +111,36 @@ export const projects: Project[] = [
     more: ["/projects/orca-contact-live.mp4", "/projects/orca-sim-current.jpg", "/projects/orca-hand-grasp.jpg", "/projects/orca-tower.jpg"],
   },
   {
-    title: "Language-driven manipulation on a low-cost robot arm",
+    title: "Jenga-stacking robot arm, guided by a webcam",
     context: "Personal project · SO-101 arm",
     summary:
-      "Building a system where a typed instruction can control a 5 + 1 DoF SO-101 arm. This could be a command such as ‘put the red blocks on the left, and build a tower with the rest’. An LLM agent decides what to do and everything that touches the motors is deterministic code.\n\n" +
-      "Built on a MacBook, with a single arm and no teleoperation data.",
+      "I'm teaching a low-cost 5 + 1 DoF SO-101 arm to build with blocks. One webcam finds them, and deterministic code makes every movement.\n\n" +
+      "Built on a MacBook, with a single arm and no teleoperation data.\n\n" +
+      "## Next\n\n" +
+      "- Add a fourth layer. The first attempt knocked a block off the tower.\n" +
+      "- Put an LLM agent in charge of planning, so that a typed instruction such as ‘put the red blocks on the left, and build a tower with the rest’ controls the arm.",
     points: [
-      "Agent harness: the agent never controls the motors directly. It gets four tools: look, pick, place, stack, and the tool code rejects unsafe or impossible moves, so a bad plan fails safely.",
-      "Perception: a single overhead webcam, calibrated to the table, gives object positions in mm without the need for an expensive depth camera.",
-      "Motion: IK for top-down grasps.",
-      "Sorting: clears a table of mixed red and blue blocks into trays.",
-      "Stacking: Jenga tower stacking, rechecking the tower after every block placement.",
-      "Learned vision: collected and labelled my own images and trained a small detector, which I tested against colour thresholding under poor lighting.",
+      "Result: the real arm has stacked a three-layer, six-block tower. I straightened the first two layers by hand, then it added the third by itself in under two minutes.",
+      "Perception: the webcam is calibrated to the table and gives block positions in mm, without an expensive depth camera.",
+      "Alignment: the arm measures each block while still holding it, then corrects the gap before letting go.",
+      "Motion: inverse kinematics for top-down grasps. The same control code runs the real arm and a MuJoCo simulation, where I test each change first.",
+      "Learning: in a separate simulated sorting task, a policy (ACT) trained on 200 demonstrations succeeded on 38 of 50 layouts it had never seen.",
     ],
-    tags: ["LLM agents", "Inverse kinematics", "Computer vision", "Robotics"],
+    tags: ["Computer vision", "Inverse kinematics", "MuJoCo", "Imitation learning"],
+    year: "Nov 2026 – now",
+    image: "/projects/so101-jenga.jpg",
+    more: ["/projects/so101-tower.jpg"],
+  },
+  {
+    title: "Offshore rig inspection",
+    context: "Agentverse 2026 Hackathon · Robotics track",
+    summary:
+      "A photoreal offshore oil rig in NVIDIA Isaac Sim for a multi-robot inspection and repair fleet, built in a team of five. I worked on perception, inverse-kinematics arm control and force-limited contact, and designed Gemini safety tooling. RL control reached 93% success against Gemini's 37%, with decisions about 100,000× faster.",
+    tags: ["Isaac Sim", "Reinforcement learning", "Gemini", "IK"],
     year: "2026",
+    link: "https://www.desmondzee.tech/projects/offshore-rig",
+    image: "/projects/offshore-rig.jpg",
+    video: "/projects/offshore-rig.mp4",
   },
   {
     title: "ECHO",
@@ -88,6 +158,14 @@ export const projects: Project[] = [
     more: ["/awards/edux-demo.jpg", "/awards/edux-trophy.jpg", "/awards/edux-team.jpg"],
   },
   {
+    title: "Helmholtz resonators for noise control",
+    context: "Mechanical Engineering Intern · Innova Nanojet Tech.",
+    summary:
+      "Investigated noise and vibration sources with ANSYS Harmonic Acoustics, then designed, optimised and validated Helmholtz resonators with porous absorption to maximise transmission loss.",
+    tags: ["ANSYS", "Acoustics", "Optimisation"],
+    year: "2026",
+  },
+  {
     title: "glzer: simulating how ceramic glazes melt",
     context: "Personal project · Fluid simulation",
     summary:
@@ -101,6 +179,26 @@ export const projects: Project[] = [
     year: "2026",
     image: "/projects/glzer.jpg",
     more: ["/projects/glzer-paint.jpg"],
+  },
+  {
+    title: "Structural design coursework",
+    context: "Cambridge · Structural Design Coursework Prize",
+    summary:
+      "Worked in a pair to design and build a low-cost metal truss for specified loads, then tested it to failure and proposed improvements. It held 2.11\u00a0kN, more than double the 1\u00a0kN minimum, and won the coursework prize.",
+    tags: ["Structural design", "Load testing"],
+    year: "2026",
+    image: "/awards/structural-load-test.jpg",
+    video: "/awards/structural-load-test.mp4",
+  },
+  {
+    title: "The Cat Cycle",
+    context: "CUES × MechSoc Arduino Hackathon",
+    summary:
+      "An app that plots washing-machine vibrations from sensors and alerts users, linking MATLAB and Arduino. I also modelled and 3D-printed a modular, customisable casing in Fusion 360.",
+    tags: ["Arduino", "MATLAB", "Fusion 360", "3D printing"],
+    year: "2026",
+    image: "/projects/cat-cycle-3.jpg",
+    more: ["/projects/cat-cycle-1.jpg", "/projects/cat-cycle-2.jpg", "/projects/cat-cycle-4.jpg"],
   },
   {
     title: "Body Notebook",
@@ -130,45 +228,6 @@ export const projects: Project[] = [
       "Next stop: the pottery wheel.",
     tags: ["Computer vision", "3D reconstruction", "TypeScript", "three.js"],
     year: "2026",
-  },
-  {
-    title: "Offshore rig inspection",
-    context: "Agentverse 2026 Hackathon · Robotics track",
-    summary:
-      "A photoreal offshore oil rig in NVIDIA Isaac Sim for a multi-robot inspection and repair fleet, built in a team of five. I worked on perception, inverse-kinematics arm control and force-limited contact, and designed Gemini safety tooling. RL control reached 93% success against Gemini's 37%, with decisions about 100,000× faster.",
-    tags: ["Isaac Sim", "Reinforcement learning", "Gemini", "IK"],
-    year: "2026",
-    link: "https://www.desmondzee.tech/projects/offshore-rig",
-    image: "/projects/offshore-rig.jpg",
-    video: "/projects/offshore-rig.mp4",
-  },
-  {
-    title: "Helmholtz resonators for noise control",
-    context: "Mechanical Engineering Intern · Innova Nanojet Tech.",
-    summary:
-      "Investigated noise and vibration sources with ANSYS Harmonic Acoustics, then designed, optimised and validated Helmholtz resonators with porous absorption to maximise transmission loss.",
-    tags: ["ANSYS", "Acoustics", "Optimisation"],
-    year: "2026",
-  },
-  {
-    title: "Structural design coursework",
-    context: "Cambridge · Structural Design Coursework Prize",
-    summary:
-      "Worked in a pair to design and build a low-cost metal truss for specified loads, then tested it to failure and proposed improvements. It held 2.11\u00a0kN, more than double the 1\u00a0kN minimum, and won the coursework prize.",
-    tags: ["Structural design", "Load testing"],
-    year: "2026",
-    image: "/awards/structural-load-test.jpg",
-    video: "/awards/structural-load-test.mp4",
-  },
-  {
-    title: "The Cat Cycle",
-    context: "CUES × MechSoc Arduino Hackathon",
-    summary:
-      "An app that plots washing-machine vibrations from sensors and alerts users, linking MATLAB and Arduino. I also modelled and 3D-printed a modular, customisable casing in Fusion 360.",
-    tags: ["Arduino", "MATLAB", "Fusion 360", "3D printing"],
-    year: "2026",
-    image: "/projects/cat-cycle-3.jpg",
-    more: ["/projects/cat-cycle-1.jpg", "/projects/cat-cycle-2.jpg", "/projects/cat-cycle-4.jpg"],
   },
   {
     title: "Harmonograph",
@@ -212,13 +271,13 @@ export const experience: Entry[] = [
     role: "Team Lead, Bio-inspired Robotics",
     org: "Cambridge University Robotics",
     dates: "Nov 2026 – now",
-    detail: "Leading a student team on a bio-inspired robotics project.",
+    detail: "Leading a student team rebuilding the open-source, 17-joint ORCA robot hand. Adapted its forearm to new servos in CAD and built a simulation that senses finger contact from motor current alone.",
   },
   {
     role: "Mechanical Engineering Intern",
     org: "Innova Nanojet Tech.",
     dates: "Aug – Sep 2026",
-    detail: "Acoustic modelling and Helmholtz resonator design for passive noise attenuation.",
+    detail: "Found noise and vibration sources with ANSYS Harmonic Acoustics, then designed, optimised and validated Helmholtz resonators to reduce them.",
   },
   {
     role: "Trading & Research Spring Week",
@@ -282,15 +341,8 @@ export const education: Entry[] = [
     role: "Engineering Undergraduate",
     org: "University of Cambridge",
     dates: "2025 – 2029",
-    detail: "Before Cambridge: Senior Physics Challenge Gold (2025), BMO1 Merit (2023, 2025) and Royal Society of Chemistry Olympiad Gold (2024).",
+    detail: "Structural Design Coursework Prize (2026). Before Cambridge: Senior Physics Challenge Gold (2025), BMO1 Merit (2023, 2025) and Royal Society of Chemistry Olympiad Gold (2024).",
   },
-];
-
-export const skills: { group: string; items: string[] }[] = [
-  { group: "Robotics & AI", items: ["NVIDIA Isaac Sim", "State machines", "LLM APIs (Gemini)", "AI agents"] },
-  { group: "CAD & simulation", items: ["Fusion 360", "SOLIDWORKS", "Onshape", "ANSYS Harmonic Acoustics"] },
-  { group: "Code & hardware", items: ["Python", "MATLAB", "Arduino", "Raspberry Pi", "Sensors", "JavaScript"] },
-  { group: "Making", items: ["Iterative prototyping", "3D printing", "Laser cutting", "Carpentry"] },
 ];
 
 // Awards. Add `media` to show photos or videos under an award:
